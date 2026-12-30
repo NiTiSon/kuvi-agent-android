@@ -3,10 +3,9 @@ package nitis.kuvi.agent.ui
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.AnimationSpec
-import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
@@ -16,13 +15,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Computer
-import androidx.compose.material.icons.filled.Devices
+import androidx.compose.material.icons.filled.Lan
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.outlined.Computer
-import androidx.compose.material.icons.outlined.Devices
-import androidx.compose.material.icons.outlined.Mic
+import androidx.compose.material.icons.outlined.Lan
 import androidx.compose.material.icons.outlined.MicNone
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
@@ -52,17 +48,16 @@ import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.launch
 import nitis.kuvi.agent.KuviViewModel
 import nitis.kuvi.agent.R
-import nitis.kuvi.agent.data.*
+import nitis.kuvi.agent.data.Accent
+import nitis.kuvi.agent.data.AppLanguage
+import nitis.kuvi.agent.data.AppSettings
+import nitis.kuvi.agent.data.ThemeMode
 import nitis.kuvi.agent.ui.assistant.AssistantScreen
 import nitis.kuvi.agent.ui.components.ambientBackground
 import nitis.kuvi.agent.ui.components.glassHazeStyle
 import nitis.kuvi.agent.ui.components.liquidGlass
 import nitis.kuvi.agent.ui.settings.SettingsScreen
-import nitis.kuvi.agent.ui.theme.KuviTheme
-import nitis.kuvi.agent.ui.theme.KuviType
-import nitis.kuvi.agent.ui.theme.LocalGlassTier
-import nitis.kuvi.agent.ui.theme.LocalKuviColors
-import nitis.kuvi.agent.ui.theme.LocalReduceMotion
+import nitis.kuvi.agent.ui.theme.*
 
 @Composable
 fun KuviApp(viewModel: KuviViewModel) {
@@ -112,12 +107,11 @@ private fun AppTab.label(): String = stringResource(
 )
 
 /**
- * TODO: add crossfade animation
  * TODO: Device-family icons are the same for filled and outlined style
  */
 private fun AppTab.icon(selected: Boolean): ImageVector = when (this) {
     AppTab.Assistant -> if (selected) Icons.Filled.Mic else Icons.Outlined.MicNone
-    AppTab.Devices -> if (selected) Icons.Filled.Devices else Icons.Outlined.Devices
+    AppTab.Devices -> if (selected) Icons.Filled.Lan else Icons.Outlined.Lan
     AppTab.Settings -> if (selected) Icons.Filled.Settings else Icons.Outlined.Settings
 }
 
@@ -342,11 +336,11 @@ private fun NavBarItem(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Icon(
-            imageVector = tab.icon(selected),
-            contentDescription = null,
+        TabIcon(
+            tab = tab,
+            selected = selected,
             tint = content,
-            modifier = Modifier.size(24.dp),
+            reduceMotion = reduceMotion,
         )
         Spacer(Modifier.height(if (expanded) 4.dp else 2.dp))
         Text(
@@ -441,11 +435,11 @@ private fun RailItem(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Icon(
-            imageVector = tab.icon(selected),
-            contentDescription = null,
+        TabIcon(
+            tab = tab,
+            selected = selected,
             tint = content,
-            modifier = Modifier.size(24.dp),
+            reduceMotion = reduceMotion,
         )
         Spacer(Modifier.height(4.dp))
         Text(
@@ -460,6 +454,31 @@ private fun RailItem(
                 maxFontSize = 13.sp,
                 stepSize = 0.5.sp,
             ),
+        )
+    }
+}
+
+@Composable
+private fun TabIcon(
+    tab: AppTab,
+    selected: Boolean,
+    tint: Color,
+    reduceMotion: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val iconSpec: FiniteAnimationSpec<Float> =
+        if (reduceMotion) snap() else tween(durationMillis = 350)
+    Crossfade(
+        targetState = selected,
+        animationSpec = iconSpec,
+        label = "tabIcon",
+        modifier = modifier,
+    ) { isSelected ->
+        Icon(
+            imageVector = tab.icon(isSelected),
+            contentDescription = null,
+            tint = tint,
+            modifier = Modifier.size(24.dp),
         )
     }
 }

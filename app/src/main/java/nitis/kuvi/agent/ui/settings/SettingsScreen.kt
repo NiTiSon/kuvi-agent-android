@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -152,7 +153,15 @@ private fun AppearanceCard(
             SettingsDivider()
 
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .toggleable(
+                        value = settings.visualEffects,
+                        role = Role.Switch,
+                        onValueChange = onVisualEffectsChange,
+                    ),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(modifier = Modifier.weight(1f)) {
@@ -170,14 +179,22 @@ private fun AppearanceCard(
                 Spacer(Modifier.width(12.dp))
                 Switch(
                     checked = settings.visualEffects,
-                    onCheckedChange = onVisualEffectsChange,
+                    onCheckedChange = null,
                 )
             }
 
             SettingsDivider()
 
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .toggleable(
+                        value = settings.reduceMotion,
+                        role = Role.Switch,
+                        onValueChange = onReduceMotionChange,
+                    ),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(modifier = Modifier.weight(1f)) {
@@ -195,7 +212,7 @@ private fun AppearanceCard(
                 Spacer(Modifier.width(12.dp))
                 Switch(
                     checked = settings.reduceMotion,
-                    onCheckedChange = onReduceMotionChange,
+                    onCheckedChange = null,
                 )
             }
         }
