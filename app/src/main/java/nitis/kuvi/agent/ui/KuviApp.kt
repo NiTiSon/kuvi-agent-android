@@ -389,7 +389,7 @@ private fun Rail(
                 fill = colors.chromeGlass,
                 elevation = 18.dp,
             )
-            .padding(horizontal = 6.dp, vertical = 8.dp),
+            .padding(8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         AppTab.entries.forEach { tab ->
