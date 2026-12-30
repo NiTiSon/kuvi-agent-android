@@ -26,6 +26,15 @@ android {
         versionCode = 1
         versionName = "0.1"
     }
+:
+    signingConfigs {
+        create("release") {
+            storeFile = releaseKeystoreFile
+            storePassword = releaseStorePassword
+            keyAlias = releaseKeyAlias
+            keyPassword = releaseKeyPassword
+        }
+    }
 
     buildTypes {
         release {
@@ -44,17 +53,6 @@ android {
 
     buildFeatures {
         compose = true
-    }
-
-    signingConfigs {
-        if (releaseSigningEnabled) {
-            create("release") {
-                storeFile = releaseKeystoreFile
-                storePassword = releaseStorePassword
-                keyAlias = releaseKeyAlias
-                keyPassword = releaseKeyPassword
-            }
-        }
     }
 }
 
