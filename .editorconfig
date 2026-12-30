@@ -1,0 +1,20 @@
+﻿root = true
+
+[*]
+charset = utf-8
+indent_size = 4
+indent_style = space
+insert_final_newline = false
+max_line_length = 120
+tab_width = 4
+
+[*.{kt,kts}]
+# Collapse to '*' when importing 5 or more symbols from the same package
+ij_kotlin_name_count_to_use_star_import = 5
+ij_kotlin_name_count_to_use_star_import_for_members = 3
+
+# Always use '*' for specific packages (comma-separated)
+ij_kotlin_packages_to_use_import_on_demand = java.util.*, kotlinx.android.synthetic.*
+
+# Disable ktlint's wildcard restriction so it doesn't flag errors
+ktlint_standard_no-wildcard-imports = disabled

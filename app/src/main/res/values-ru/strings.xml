@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Куви Агент</string>
+
+    <!-- Навигация -->
+    <string name="tab_assistant">Куви</string>
+    <string name="tab_devices">Устройства</string>
+    <string name="tab_settings">Настройки</string>
+
+    <!-- Оформление -->
+    <string name="accent_orange">Оранжевый</string>
+    <string name="accent_red">Красный</string>
+
+    <string name="mode_system">Система</string>
+    <string name="mode_light">Светлая</string>
+    <string name="mode_dark">Тёмная</string>
+
+    <string name="settings_reduced_motion">Меньше движения</string>
+    <string name="settings_reduced_motion_desc">Отключить декоративные анимации и переходы</string>
+
+    <!-- Язык -->
+    <string name="language_system">Как в системе</string>
+    <string name="language_system_desc">Использовать язык телефона</string>
+    <string name="language_english_native">English</string>
+    <string name="language_russian_native">Русский</string>
+    <string name="language_ukrainian_native">Українська</string>
+
+    <!-- Настройки -->
+    <string name="settings_appearance_section">Оформление</string>
+    <string name="settings_accent">Акцент</string>
+    <string name="settings_mode">Режим</string>
+    <string name="settings_effects">Визуальные эффекты</string>
+    <string name="settings_effects_desc">Размытие стекла и блики</string>
+    <string name="settings_language_section">Язык</string>
+</resources>

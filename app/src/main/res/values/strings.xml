@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Kuvi Agent</string>
+
+    <!-- Navigation -->
+    <string name="tab_assistant">Kuvi</string>
+    <string name="tab_devices">Devices</string>
+    <string name="tab_settings">Settings</string>
+
+    <!-- Appearance -->
+    <string name="accent_orange">Orange</string>
+    <string name="accent_red">Red</string>
+
+    <string name="mode_system">System</string>
+    <string name="mode_light">Light</string>
+    <string name="mode_dark">Dark</string>
+
+    <string name="settings_reduced_motion">Reduced motion</string>
+    <string name="settings_reduced_motion_desc">Pause decorative animations and transitions</string>
+
+    <!-- Language -->
+    <string name="language_system">System default</string>
+    <string name="language_system_desc">Use the language your phone is set to</string>
+    <string name="language_english_native">English</string>
+    <string name="language_russian_native">Русский</string>
+    <string name="language_ukrainian_native">Українська</string>
+
+    <!-- Settings -->
+    <string name="settings_appearance_section">Appearance</string>
+    <string name="settings_accent">Accent</string>
+    <string name="settings_mode">Mode</string>
+    <string name="settings_effects">Visual effects</string>
+    <string name="settings_effects_desc">Live glass blur and sheen</string>
+    <string name="settings_language_section">Language</string>
+</resources>
