@@ -26,7 +26,7 @@ android {
         versionCode = 1
         versionName = "0.1"
     }
-:
+
     signingConfigs {
         create("release") {
             storeFile = releaseKeystoreFile
