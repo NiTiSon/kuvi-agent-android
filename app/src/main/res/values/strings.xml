@@ -2,6 +2,12 @@
 <resources>
     <string name="app_name">Kuvi Agent</string>
 
+    <!-- Assistant overlay -->
+    <string name="assist_title">Kuvi</string>
+    <string name="assist_stub_message">Voice commands are not implemented yet.</string>
+    <string name="assist_close">Close</string>
+    <string name="assist_open_app">Open app</string>
+
     <!-- Navigation -->
     <string name="tab_assistant">Kuvi</string>
     <string name="tab_devices">Devices</string>
@@ -32,4 +38,26 @@
     <string name="settings_effects">Visual effects</string>
     <string name="settings_effects_desc">Live glass blur and sheen</string>
     <string name="settings_language_section">Language</string>
+    <string name="settings_assistant_section">Assistant</string>
+    <string name="settings_default_assistant">Default assistant</string>
+    <string name="settings_default_assistant_desc">Choose Kuvi as the device assistant so it can respond to the system assistant gesture.</string>
+    <string name="settings_open_assistant_settings">Open assistant settings</string>
+    <string name="settings_default_assistant_selected">Selected</string>
+    <string name="settings_default_assistant_not_selected">Not selected</string>
+    <string name="settings_overlay_permission">Display over other apps</string>
+    <string name="settings_overlay_permission_desc">Shows the wake-word assistant over other apps when Kuvi is not the default assistant.</string>
+    <string name="settings_overlay_permission_grant">Allow</string>
+    <string name="settings_overlay_permission_granted">Allowed</string>
+    <string name="settings_wake_word">Wake word</string>
+    <string name="settings_wake_word_desc">Kuvi is listening in the background. Requires microphone access.</string>
+    <string name="settings_wake_word_status_off">Off</string>
+    <string name="settings_wake_word_status_starting">Starting…</string>
+    <string name="settings_wake_word_status_listening">Listening</string>
+    <string name="settings_wake_word_status_error">Could not start wake-word detection</string>
+
+    <!-- Wake word -->
+    <string name="wake_word_notification_channel_name">Wake word detection</string>
+    <string name="wake_word_notification_channel_desc">Shows when Kuvi is listening for her wake word</string>
+    <string name="wake_word_notification_title">Kuvi wake word</string>
+    <string name="wake_word_notification_listening">Kuvi is listening</string>
 </resources>

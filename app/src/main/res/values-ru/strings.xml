@@ -2,6 +2,12 @@
 <resources>
     <string name="app_name">Куви Агент</string>
 
+    <!-- Оверлей ассистента -->
+    <string name="assist_title">Куви</string>
+    <string name="assist_stub_message">Голосовые команды пока не реализованы.</string>
+    <string name="assist_close">Закрыть</string>
+    <string name="assist_open_app">Открыть приложение</string>
+
     <!-- Навигация -->
     <string name="tab_assistant">Куви</string>
     <string name="tab_devices">Устройства</string>
@@ -32,4 +38,26 @@
     <string name="settings_effects">Визуальные эффекты</string>
     <string name="settings_effects_desc">Размытие стекла и блики</string>
     <string name="settings_language_section">Язык</string>
+    <string name="settings_assistant_section">Ассистент</string>
+    <string name="settings_default_assistant">Ассистент по умолчанию</string>
+    <string name="settings_default_assistant_desc">Выберите Куви ассистентом устройства, чтобы она открывалась по системному жесту.</string>
+    <string name="settings_open_assistant_settings">Открыть настройки ассистента</string>
+    <string name="settings_default_assistant_selected">Выбран</string>
+    <string name="settings_default_assistant_not_selected">Не выбран</string>
+    <string name="settings_overlay_permission">Поверх других приложений</string>
+    <string name="settings_overlay_permission_desc">Показывает ассистента по слову активации поверх других приложений, если Куви не выбрана ассистентом по умолчанию.</string>
+    <string name="settings_overlay_permission_grant">Разрешить</string>
+    <string name="settings_overlay_permission_granted">Разрешено</string>
+    <string name="settings_wake_word">Слово активации</string>
+    <string name="settings_wake_word_desc">Куви слушает в фоне. Нужен доступ к микрофону.</string>
+    <string name="settings_wake_word_status_off">Выключено</string>
+    <string name="settings_wake_word_status_starting">Запуск…</string>
+    <string name="settings_wake_word_status_listening">Слушаю</string>
+    <string name="settings_wake_word_status_error">Не удалось запустить распознавание</string>
+
+    <!-- Wake word -->
+    <string name="wake_word_notification_channel_name">Распознавание слова активации</string>
+    <string name="wake_word_notification_channel_desc">Показывает, когда Куви слушает слово активации</string>
+    <string name="wake_word_notification_title">Слово активации Куви</string>
+    <string name="wake_word_notification_listening">Куви слушает</string>
 </resources>

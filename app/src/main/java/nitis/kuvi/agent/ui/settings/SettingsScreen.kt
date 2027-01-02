@@ -1,5 +1,16 @@
 package nitis.kuvi.agent.ui.settings
 
+import android.Manifest
+import android.app.role.RoleManager
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -16,15 +27,25 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import nitis.kuvi.agent.R
+import nitis.kuvi.agent.assist.AssistantAccess
 import nitis.kuvi.agent.data.*
 import nitis.kuvi.agent.ui.components.*
 import nitis.kuvi.agent.ui.theme.KuviType
 import nitis.kuvi.agent.ui.theme.LocalKuviColors
+import nitis.kuvi.agent.wakeword.WakeWordRuntime
+import nitis.kuvi.agent.wakeword.WakeWordService
+import nitis.kuvi.agent.wakeword.WakeWordStatus
 
 @Composable
 fun SettingsScreen(
@@ -70,6 +91,215 @@ fun SettingsScreen(
                 )
             }
         }
+
+        item(key = "assistant") {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                SectionHeader(title = stringResource(R.string.settings_assistant_section))
+                AssistantCard()
+                WakeWordCard()
+            }
+        }
+    }
+}
+
+@Composable
+private fun WakeWordCard() {
+    val context = LocalContext.current
+    val colors = LocalKuviColors.current
+    val scheme = MaterialTheme.colorScheme
+    val status by WakeWordRuntime.status.collectAsStateWithLifecycle()
+    val isActive = status == WakeWordStatus.Listening || status == WakeWordStatus.Starting
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions(),
+    ) { results ->
+        val audioGranted = results[Manifest.permission.RECORD_AUDIO]
+            ?: (ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.RECORD_AUDIO,
+            ) == PackageManager.PERMISSION_GRANTED)
+        if (audioGranted) {
+            WakeWordService.start(context)
+        }
+    }
+
+    GlassCard(
+        modifier = Modifier.fillMaxWidth(),
+        fill = colors.cardGlass,
+        contentPadding = PaddingValues(18.dp),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.settings_wake_word),
+                        style = KuviType.subtitle,
+                        color = scheme.onSurface,
+                    )
+                    Text(
+                        text = stringResource(R.string.settings_wake_word_desc),
+                        style = KuviType.secondary,
+                        color = scheme.onSurfaceVariant,
+                    )
+                }
+                Spacer(Modifier.width(12.dp))
+                Switch(
+                    checked = isActive,
+                    onCheckedChange = { enabled ->
+                        if (enabled) {
+                            val audioGranted = ContextCompat.checkSelfPermission(
+                                context,
+                                Manifest.permission.RECORD_AUDIO,
+                            ) == PackageManager.PERMISSION_GRANTED
+                            if (audioGranted) {
+                                WakeWordService.start(context)
+                            } else {
+                                permissionLauncher.launch(arrayOf(Manifest.permission.RECORD_AUDIO))
+                            }
+                        } else {
+                            WakeWordService.stop(context)
+                        }
+                    },
+                )
+            }
+            Text(
+                text = stringResource(
+                    when (status) {
+                        WakeWordStatus.Stopped -> R.string.settings_wake_word_status_off
+                        WakeWordStatus.Starting -> R.string.settings_wake_word_status_starting
+                        WakeWordStatus.Listening -> R.string.settings_wake_word_status_listening
+                        WakeWordStatus.Error -> R.string.settings_wake_word_status_error
+                    },
+                ),
+                style = KuviType.secondary,
+                color = if (status == WakeWordStatus.Error) scheme.error else scheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun AssistantCard() {
+    val context = LocalContext.current
+    val colors = LocalKuviColors.current
+    val scheme = MaterialTheme.colorScheme
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var isDefaultAssistant by remember { mutableStateOf(AssistantAccess.isDefaultAssistant(context)) }
+    var canDrawOverlays by remember { mutableStateOf(AssistantAccess.canDrawOverlays(context)) }
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                isDefaultAssistant = AssistantAccess.isDefaultAssistant(context)
+                canDrawOverlays = AssistantAccess.canDrawOverlays(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    GlassCard(
+        modifier = Modifier.fillMaxWidth(),
+        fill = colors.cardGlass,
+        contentPadding = PaddingValues(18.dp),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(
+                text = stringResource(R.string.settings_default_assistant),
+                style = KuviType.subtitle,
+                color = scheme.onSurface,
+            )
+            Text(
+                text = stringResource(R.string.settings_default_assistant_desc),
+                style = KuviType.secondary,
+                color = scheme.onSurfaceVariant,
+            )
+            Text(
+                text = stringResource(
+                    if (isDefaultAssistant) {
+                        R.string.settings_default_assistant_selected
+                    } else {
+                        R.string.settings_default_assistant_not_selected
+                    },
+                ),
+                style = KuviType.secondary,
+                color = if (isDefaultAssistant) scheme.primary else scheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(6.dp))
+            Button(onClick = { openAssistantSettings(context) }) {
+                Text(stringResource(R.string.settings_open_assistant_settings))
+            }
+
+            SettingsDivider()
+
+            Text(
+                text = stringResource(R.string.settings_overlay_permission),
+                style = KuviType.subtitle,
+                color = scheme.onSurface,
+            )
+            Text(
+                text = stringResource(R.string.settings_overlay_permission_desc),
+                style = KuviType.secondary,
+                color = scheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(6.dp))
+            if (canDrawOverlays) {
+                Text(
+                    text = stringResource(R.string.settings_overlay_permission_granted),
+                    style = KuviType.secondary,
+                    color = scheme.primary,
+                )
+            } else {
+                Button(onClick = { openOverlayPermissionSettings(context) }) {
+                    Text(stringResource(R.string.settings_overlay_permission_grant))
+                }
+            }
+        }
+    }
+}
+
+private fun openOverlayPermissionSettings(context: Context) {
+    try {
+        context.startActivity(AssistantAccess.overlayPermissionIntent(context))
+        return
+    } catch (_: ActivityNotFoundException) {
+        // Fall through to the app details screen.
+    }
+
+    try {
+        context.startActivity(
+            Intent(
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.parse("package:${context.packageName}"),
+            ),
+        )
+    } catch (_: ActivityNotFoundException) {
+        context.startActivity(Intent(Settings.ACTION_SETTINGS))
+    }
+}
+
+private fun openAssistantSettings(context: Context) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        val roleManager = context.getSystemService(RoleManager::class.java)
+        if (roleManager?.isRoleAvailable(RoleManager.ROLE_ASSISTANT) == true) {
+            try {
+                context.startActivity(
+                    roleManager.createRequestRoleIntent(RoleManager.ROLE_ASSISTANT),
+                )
+                return
+            } catch (_: ActivityNotFoundException) {
+                // Fall through to the system voice input settings.
+            }
+        }
+    }
+
+    try {
+        context.startActivity(Intent(Settings.ACTION_VOICE_INPUT_SETTINGS))
+    } catch (_: ActivityNotFoundException) {
+        context.startActivity(Intent(Settings.ACTION_SETTINGS))
     }
 }
 
@@ -156,7 +386,6 @@ private fun AppearanceCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 48.dp)
-                    .clip(RoundedCornerShape(12.dp))
                     .toggleable(
                         value = settings.visualEffects,
                         role = Role.Switch,
@@ -189,7 +418,6 @@ private fun AppearanceCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 48.dp)
-                    .clip(RoundedCornerShape(12.dp))
                     .toggleable(
                         value = settings.reduceMotion,
                         role = Role.Switch,

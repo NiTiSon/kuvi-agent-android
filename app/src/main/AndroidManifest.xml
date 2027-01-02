@@ -2,7 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
     <application
             android:label="@string/app_name"
@@ -18,6 +21,51 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+                android:name=".assist.AssistActivity"
+                android:excludeFromRecents="true"
+                android:exported="true"
+                android:launchMode="singleTask"
+                android:taskAffinity="nitis.kuvi.agent.assist"
+                android:theme="@style/Theme.Kuvi.Overlay"
+                android:windowSoftInputMode="adjustResize|stateUnchanged">
+            <intent-filter>
+                <action android:name="android.intent.action.ASSIST" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <service
+                android:name=".assist.KuviVoiceInteractionService"
+                android:exported="true"
+                android:permission="android.permission.BIND_VOICE_INTERACTION">
+            <intent-filter>
+                <action android:name="android.service.voice.VoiceInteractionService" />
+            </intent-filter>
+            <meta-data
+                    android:name="android.voice_interaction"
+                    android:resource="@xml/voice_interaction_service" />
+        </service>
+
+        <service
+                android:name=".assist.KuviVoiceInteractionSessionService"
+                android:exported="true"
+                android:permission="android.permission.BIND_VOICE_INTERACTION" />
+
+        <service
+                android:name=".assist.KuviRecognitionService"
+                android:exported="true"
+                android:permission="android.permission.BIND_RECOGNITION_SERVICE">
+            <intent-filter>
+                <action android:name="android.speech.RecognitionService" />
+            </intent-filter>
+        </service>
+
+        <service
+                android:name=".wakeword.WakeWordService"
+                android:exported="false"
+                android:foregroundServiceType="microphone" />
 
     </application>
 </manifest>
