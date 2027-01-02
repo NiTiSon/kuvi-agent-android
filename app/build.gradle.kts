@@ -1,3 +1,5 @@
+import java.net.URI
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
@@ -62,6 +64,66 @@ kotlin {
     }
 }
 
+val wakeWordModelFile = layout.projectDirectory.file("src/main/assets/wakeword/kuvi.onnx").asFile
+val wakeWordTaskRequestedManually = gradle.startParameter.taskNames.any {
+    it == "downloadWakeWordModel" || it.endsWith(":downloadWakeWordModel")
+}
+
+val downloadWakeWordModel = tasks.register("downloadWakeWordModel") {
+    group = "kuvi"
+    description = "Downloads the bundled wake-word ONNX model if missing, or when invoked directly."
+
+    val modelFile = wakeWordModelFile
+    val modelUrl = providers.gradleProperty("kuviWakeWordModelUrl")
+        .orElse("https://github.com/NiTiSon/kuvi-onnx/releases/download/1/kuvi.onnx")
+    val forceDownload = providers.gradleProperty("forceWakeWordDownload")
+        .map(String::toBoolean)
+        .orElse(wakeWordTaskRequestedManually)
+
+    outputs.file(modelFile)
+    outputs.upToDateWhen { !forceDownload.get() }
+
+    doLast {
+        if (modelFile.isFile && !forceDownload.get()) {
+            logger.lifecycle("Wake-word model already present: ${modelFile.relativeTo(project.projectDir)}")
+            return@doLast
+        }
+
+        modelFile.parentFile.mkdirs()
+        val tempFile = File(modelFile.parentFile, "${modelFile.name}.part")
+        val url = modelUrl.get()
+        logger.lifecycle("Downloading wake-word model from $url")
+
+        try {
+            val connection = URI(url).toURL().openConnection()
+            connection.connectTimeout = 30_000
+            connection.readTimeout = 120_000
+            connection.setRequestProperty("User-Agent", "kuvi-agent-gradle")
+            connection.getInputStream().use { input ->
+                tempFile.outputStream().use { output -> input.copyTo(output) }
+            }
+            check(tempFile.length() > 1_000_000L) {
+                "Downloaded wake-word model is too small: ${tempFile.length()} bytes"
+            }
+            if (modelFile.exists()) {
+                modelFile.delete()
+            }
+            if (!tempFile.renameTo(modelFile)) {
+                tempFile.copyTo(modelFile, overwrite = true)
+                tempFile.delete()
+            }
+            logger.lifecycle("Wake-word model saved to ${modelFile.relativeTo(project.projectDir)}")
+        } catch (e: Exception) {
+            tempFile.delete()
+            throw GradleException("Failed to download wake-word model from $url", e)
+        }
+    }
+}
+
+tasks.named("preBuild") {
+    dependsOn(downloadWakeWordModel)
+}
+
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2026.03.01"))
     implementation("androidx.compose.ui:ui")
@@ -78,6 +140,7 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.9.4")
 
     implementation("dev.chrisbanes.haze:haze:1.7.2")
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.32.0")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation("androidx.compose.ui:ui-test-manifest")

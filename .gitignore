@@ -1,6 +1,11 @@
 ﻿*.iml
 .gradle
 /local.properties
+
+# Downloaded by the downloadWakeWordModel Gradle task.
+/app/src/main/assets/wakeword/*.onnx
+/app/src/main/assets/wakeword/*.part
+
 .DS_Store
 /build
 /captures
